@@ -15,7 +15,7 @@ Connect the computer and phone to the same Wi-Fi network. Scan the terminal QR c
 
 Tap **New report**, add a title and choose a category. Save it, then open it from the list to edit the note or mark it resolved. Use the **Resolved** filter to find it again. Reopen the app in Expo Go to check that the report is still there. You can delete it from its details screen.
 
-Run `npm run typecheck` with TypeScript 7. Expo SDK 58 still recommends TypeScript 6, so its dependency check skips the compiler. Keep React and the native packages aligned with the versions used by Expo Go.
+Run `npm run typecheck`, `npm run lint`, and `npm test -- --ci` before pushing changes. CI also exports the iOS bundle on Node 24. The Expo lint preset uses plugins that require TypeScript 6 and ESLint 9. Keep React and the native packages aligned with Expo Go.
 
 - `index.ts` registers the root component with Expo.
 - `App.tsx` sets up navigation and opens the SQLite database.

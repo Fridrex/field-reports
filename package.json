@@ -5,7 +5,9 @@
   "main": "index.ts",
   "scripts": {
     "start": "expo start --go",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "test": "jest"
   },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || ^26.0.0"
@@ -21,14 +23,17 @@
     "react-native-screens": "~4.30.1"
   },
   "devDependencies": {
+    "@jest/globals": "^30.5.2",
     "@types/react": "~19.3.0",
-    "typescript": "~7.0.2"
+    "@typescript-eslint/parser": "^8.73.0",
+    "eslint": "~9.39.5",
+    "eslint-config-expo": "^58.0.4",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "jest": "^30.5.2",
+    "jest-expo": "^58.0.15",
+    "typescript": "~6.0.3"
   },
-  "expo": {
-    "install": {
-      "exclude": [
-        "typescript"
-      ]
-    }
+  "jest": {
+    "preset": "jest-expo"
   }
 }

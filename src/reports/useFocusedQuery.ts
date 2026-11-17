@@ -1,5 +1,5 @@
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 type Query<T> =
   | { status: 'loading' }
@@ -8,25 +8,29 @@ type Query<T> =
 
 export function useFocusedQuery<T>(read: () => Promise<T>) {
   const [query, setQuery] = useState<Query<T>>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const request = useRef(0);
+
+  const reload = useCallback(() => {
+    const id = ++request.current;
+    setQuery({ status: 'loading' });
+    void read().then(
+      (data) => {
+        if (id === request.current) setQuery({ status: 'ready', data });
+      },
+      () => {
+        if (id === request.current) setQuery({ status: 'error' });
+      },
+    );
+  }, [read]);
 
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-      setQuery({ status: 'loading' });
-      void read().then(
-        (data) => {
-          if (active) setQuery({ status: 'ready', data });
-        },
-        () => {
-          if (active) setQuery({ status: 'error' });
-        },
-      );
+      reload();
       return () => {
-        active = false;
+        request.current++;
       };
-    }, [attempt, read]),
+    }, [reload]),
   );
 
-  return { query, reload: () => setAttempt((current) => current + 1) };
+  return { query, reload };
 }
