@@ -1,17 +1,23 @@
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { SQLiteProvider } from 'expo-sqlite';
+import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { Suspense } from 'react';
 import { ActivityIndicator, StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { migrateDatabase } from './src/reports/database';
 import { ReportEditorScreen } from './src/reports/ReportEditorScreen';
+import { cleanUnusedPhotos } from './src/reports/reportPhotos';
 import { ReportScreen } from './src/reports/ReportScreen';
 import { ReportsScreen } from './src/reports/ReportsScreen';
 import type { ReportRoutes } from './src/reports/routes';
 
 const Stack = createNativeStackNavigator<ReportRoutes>();
+
+async function openReports(db: SQLiteDatabase) {
+  await migrateDatabase(db);
+  await cleanUnusedPhotos(db);
+}
 
 const theme = {
   ...DefaultTheme,
@@ -28,7 +34,7 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar barStyle="dark-content" />
       <Suspense fallback={<ActivityIndicator accessibilityLabel="Opening Field Reports" />}>
-        <SQLiteProvider databaseName="field-reports.db" onInit={migrateDatabase} useSuspense>
+        <SQLiteProvider databaseName="field-reports.db" onInit={openReports} useSuspense>
           <NavigationContainer theme={theme}>
             <Stack.Navigator>
               <Stack.Screen

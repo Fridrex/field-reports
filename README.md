@@ -13,7 +13,7 @@ npm start
 
 Connect the computer and phone to the same Wi-Fi network. Scan the terminal QR code with the iPhone camera or through Expo Go on Android. If the network blocks local connections, try `npm start -- --tunnel`.
 
-Tap **New report**, add a title and choose a category. Save it, then open it from the list to edit the note or mark it resolved. Use the **Resolved** filter to find it again. Reopen the app in Expo Go to check that the report is still there. You can delete it from its details screen.
+Tap **New report**, add a title and choose a category. To attach a photo, tap **Add photo**, allow camera access, then tap **Use photo** after checking the preview. Save the report, fully close Expo Go and reopen it from the Metro QR code. Open the report to check its photo, edit the note or mark it resolved. Use the **Resolved** filter to find it again. You can delete the report from its details screen.
 
 Run `npm run typecheck`, `npm run lint`, and `npm test -- --ci` before pushing changes. CI also exports the iOS bundle on Node 24. The Expo lint preset uses plugins that require TypeScript 6 and ESLint 9. Keep React and the native packages aligned with Expo Go.
 

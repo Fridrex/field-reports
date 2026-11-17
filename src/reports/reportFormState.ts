@@ -1,13 +1,15 @@
 import type { ReportFields } from './report';
 
+export type FormFields = ReportFields & { photoUri?: string };
+
 export type FormState = {
-  fields: ReportFields;
+  fields: FormFields;
   status: 'editing' | 'saving' | 'success' | 'error';
   error?: string;
 };
 
 export type FormAction =
-  | { type: 'change'; fields: Partial<ReportFields> }
+  | { type: 'change'; fields: Partial<FormFields> }
   | { type: 'status'; status: FormState['status']; error?: string };
 
 export function validateReport(fields: ReportFields) {

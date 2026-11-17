@@ -6,9 +6,11 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { ReportFields } from './report';
 import { ReportButton } from './ReportButton';
 import { ReportForm } from './ReportForm';
+import { photoFiles } from './reportPhotos';
 import { createReport, getReport, updateReport } from './reportsRepository';
 import type { ReportRoutes } from './routes';
 import { useFocusedQuery } from './useFocusedQuery';
+import { writeWithPhoto } from './writePhoto';
 
 const emptyReport: ReportFields = { title: '', category: 'Signage', note: '' };
 
@@ -17,7 +19,14 @@ export function ReportEditorScreen({ navigation, route }: NativeStackScreenProps
   const { id } = route.params;
 
   return id === undefined ? (
-    <ReportForm initial={emptyReport} save={(fields) => createReport(db, fields)} onSaved={navigation.goBack} />
+    <ReportForm
+      initial={emptyReport}
+      save={(fields) => writeWithPhoto(photoFiles, fields.photoUri, async (name) => {
+        await createReport(db, fields, name);
+        return null;
+      })}
+      onSaved={navigation.goBack}
+    />
   ) : (
     <ExistingReportEditor id={id} onSaved={navigation.goBack} />
   );
@@ -30,11 +39,12 @@ function ExistingReportEditor({ id, onSaved }: { id: number; onSaved: () => void
 
   if (query.status === 'loading') return <ActivityIndicator accessibilityLabel="Loading report" />;
   if (query.status === 'ready' && query.data) {
-    const { title, category, note } = query.data;
+    const { title, category, note, photoName } = query.data;
     return (
       <ReportForm
         initial={{ title, category, note }}
-        save={(fields) => updateReport(db, id, fields)}
+        photoName={photoName}
+        save={(fields) => writeWithPhoto(photoFiles, fields.photoUri, (name) => updateReport(db, id, fields, name))}
         onSaved={onSaved}
       />
     );

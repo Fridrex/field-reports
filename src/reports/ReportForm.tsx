@@ -5,15 +5,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { categories, type ReportFields } from './report';
 import { ReportButton } from './ReportButton';
+import type { FormFields } from './reportFormState';
+import { ReportPhotoField } from './ReportPhotoField';
+import { storedPhotoUri } from './reportPhotos';
 import { useReportForm } from './useReportForm';
 
 type Props = {
   initial: ReportFields;
-  save: (fields: ReportFields) => Promise<unknown>;
+  photoName?: string | null;
+  save: (fields: FormFields) => Promise<unknown>;
   onSaved: () => void;
 };
 
-export function ReportForm({ initial, save, onSaved }: Props) {
+export function ReportForm({ initial, photoName, save, onSaved }: Props) {
   const { fields, status, error, change, submit } = useReportForm(initial, save);
   const saving = status === 'saving';
   const locked = saving || status === 'success';
@@ -59,6 +63,11 @@ export function ReportForm({ initial, save, onSaved }: Props) {
           onChangeText={(note) => change({ note })}
           multiline
           style={[styles.input, styles.note]}
+        />
+        <ReportPhotoField
+          uri={fields.photoUri ?? (photoName ? storedPhotoUri(photoName) : undefined)}
+          disabled={locked}
+          onPhoto={(photoUri) => change({ photoUri })}
         />
         {status === 'error' && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
         <ReportButton label={saving ? 'Saving…' : 'Save report'} disabled={locked} onPress={submit} />

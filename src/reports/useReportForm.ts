@@ -1,13 +1,12 @@
 import { useReducer, useRef } from 'react';
 
-import type { ReportFields } from './report';
-import { reportFormReducer, validateReport } from './reportFormState';
+import { reportFormReducer, validateReport, type FormFields } from './reportFormState';
 
-export function useReportForm(initial: ReportFields, save: (fields: ReportFields) => Promise<unknown>) {
+export function useReportForm(initial: FormFields, save: (fields: FormFields) => Promise<unknown>) {
   const [state, dispatch] = useReducer(reportFormReducer, { fields: initial, status: 'editing' });
   const saving = useRef(false);
 
-  function change(fields: Partial<ReportFields>) {
+  function change(fields: Partial<FormFields>) {
     dispatch({ type: 'change', fields });
   }
 

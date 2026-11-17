@@ -4,7 +4,9 @@ import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AttachmentPreview } from './AttachmentPreview';
 import { ReportButton } from './ReportButton';
+import { photoFiles, storedPhotoUri } from './reportPhotos';
 import { deleteReport, getReport, updateReportStatus } from './reportsRepository';
 import type { ReportRoutes } from './routes';
 import { StatusBadge } from './StatusBadge';
@@ -42,7 +44,10 @@ export function ReportScreen({ navigation, route }: NativeStackScreenProps<Repor
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => void write(() => deleteReport(db, id), navigation.goBack, 'Could not delete report'),
+        onPress: () => void write(async () => {
+          const photoName = await deleteReport(db, id);
+          if (photoName) photoFiles.remove(photoName);
+        }, navigation.goBack, 'Could not delete report'),
       },
     ]);
   }
@@ -63,6 +68,7 @@ export function ReportScreen({ navigation, route }: NativeStackScreenProps<Repor
             <StatusBadge status={query.data.status} />
             <Text style={styles.body}>{query.data.category}</Text>
             <Text style={styles.body}>{query.data.note || 'No note added.'}</Text>
+            {query.data.photoName && <AttachmentPreview uri={storedPhotoUri(query.data.photoName)} />}
             <Text style={styles.body}>Updated {new Date(query.data.updatedAt).toLocaleString()}</Text>
             <ReportButton
               label="Edit report"
