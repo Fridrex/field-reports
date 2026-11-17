@@ -12,6 +12,9 @@
         "projectId": "c25beea0-cb6e-42fe-8f05-b2bfa3b0f974"
       }
     },
-    "owner": "mauler11s-team"
+    "owner": "mauler11s-team",
+    "plugins": [
+      "expo-sqlite"
+    ]
   }
 }
