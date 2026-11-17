@@ -3,6 +3,7 @@ import { ActivityIndicator, Button, FlatList, Pressable, StyleSheet, Text, View 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { ReportFilter } from './report';
+import { ReportButton } from './ReportButton';
 import type { ReportRoutes } from './routes';
 import { StatusBadge } from './StatusBadge';
 import { useReports } from './useReports';
@@ -59,6 +60,9 @@ export function ReportsScreen({ navigation }: NativeStackScreenProps<ReportRoute
       ) : (
         <ActivityIndicator accessibilityLabel="Loading reports" />
       )}
+      <View style={styles.footer}>
+        <ReportButton label="New report" onPress={() => navigation.navigate('Editor', {})} />
+      </View>
     </SafeAreaView>
   );
 }
@@ -79,6 +83,7 @@ const styles = StyleSheet.create({
   selected: { backgroundColor: '#dceee1', borderColor: '#225543' },
   label: { color: '#183329', fontWeight: '600' },
   list: { paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
+  footer: { marginTop: 'auto', paddingHorizontal: 16, paddingBottom: 12 },
   row: { padding: 16, gap: 6, borderRadius: 14, backgroundColor: '#fff' },
   pressed: { backgroundColor: '#e8f1e7' },
   title: { color: '#183329', fontSize: 19, fontWeight: '700' },

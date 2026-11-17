@@ -1,6 +1,6 @@
 # Field Reports
 
-A mobile app for logging maintenance issues across a park or other outdoor site. The report list reads from SQLite and filters by status. Tap a report to see its category, note and last update.
+A mobile app for logging maintenance issues across a park or other outdoor site. Reports live in SQLite on the phone.
 
 ## Run on a phone
 
@@ -12,6 +12,8 @@ npm start
 ```
 
 Connect the computer and phone to the same Wi-Fi network. Scan the terminal QR code with the iPhone camera or through Expo Go on Android. If the network blocks local connections, try `npm start -- --tunnel`.
+
+Tap **New report**, add a title and choose a category. Save it, then open it from the list to edit the note or mark it resolved. Use the **Resolved** filter to find it again. Reopen the app in Expo Go to check that the report is still there. You can delete it from its details screen.
 
 Run `npm run typecheck` with TypeScript 7. Expo SDK 58 still recommends TypeScript 6, so its dependency check skips the compiler. Keep React and the native packages aligned with the versions used by Expo Go.
 

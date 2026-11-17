@@ -6,6 +6,7 @@ import { ActivityIndicator, StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { migrateDatabase } from './src/reports/database';
+import { ReportEditorScreen } from './src/reports/ReportEditorScreen';
 import { ReportScreen } from './src/reports/ReportScreen';
 import { ReportsScreen } from './src/reports/ReportsScreen';
 import type { ReportRoutes } from './src/reports/routes';
@@ -36,6 +37,11 @@ export default function App() {
                 options={{ title: 'Field Reports' }}
               />
               <Stack.Screen name="Report" component={ReportScreen} />
+              <Stack.Screen
+                name="Editor"
+                component={ReportEditorScreen}
+                options={({ route }) => ({ title: route.params.id === undefined ? 'New report' : 'Edit report' })}
+              />
             </Stack.Navigator>
           </NavigationContainer>
         </SQLiteProvider>
