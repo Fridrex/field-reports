@@ -1,58 +1,86 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { ActivityIndicator, Button, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-export function ReportsScreen() {
-  return (
-    <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text accessibilityRole="header" style={styles.heading}>
-          Field Reports
-        </Text>
-        <Text style={styles.description}>
-          Keep track of issues across a park or outdoor site.
-        </Text>
+import type { ReportFilter } from './report';
+import type { ReportRoutes } from './routes';
+import { StatusBadge } from './StatusBadge';
+import { useReports } from './useReports';
 
-        <View style={styles.emptyState}>
-          <Text accessibilityRole="header" style={styles.emptyTitle}>
-            No reports yet
-          </Text>
-          <Text style={styles.description}>
-            Saved reports will appear here.
-          </Text>
+const filters: { value: ReportFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'open', label: 'Open' },
+  { value: 'resolved', label: 'Resolved' },
+];
+
+export function ReportsScreen({ navigation }: NativeStackScreenProps<ReportRoutes, 'Reports'>) {
+  const { filter, setFilter, query, reload } = useReports();
+
+  return (
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.screen}>
+      <View style={styles.filters}>
+        {filters.map(({ value, label }) => (
+          <Pressable
+            key={value}
+            accessibilityRole="button"
+            accessibilityState={{ selected: filter === value }}
+            onPress={() => setFilter(value)}
+            style={[styles.filter, filter === value && styles.selected]}
+          >
+            <Text style={styles.label}>{label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {query.status === 'ready' ? (
+        <FlatList
+          contentContainerStyle={styles.list}
+          data={query.data}
+          keyExtractor={(report) => String(report.id)}
+          ListEmptyComponent={<Text style={styles.secondary}>No reports in this view.</Text>}
+          renderItem={({ item }) => (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => navigation.navigate('Report', { id: item.id })}
+              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+            >
+              <Text style={styles.title}>{item.title}</Text>
+              <Text style={styles.secondary}>
+                {item.category} · Updated {new Date(item.updatedAt).toLocaleDateString()}
+              </Text>
+              <StatusBadge status={item.status} />
+            </Pressable>
+          )}
+        />
+      ) : query.status === 'error' ? (
+        <View style={styles.list}>
+          <Text accessibilityRole="alert" style={styles.secondary}>Could not load reports.</Text>
+          <Button title="Try again" onPress={reload} />
         </View>
-      </ScrollView>
+      ) : (
+        <ActivityIndicator accessibilityLabel="Loading reports" />
+      )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: '#f2f5ee',
+  screen: { flex: 1 },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16 },
+  filter: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#8d9c91',
+    backgroundColor: '#fff',
   },
-  content: {
-    padding: 24,
-  },
-  heading: {
-    color: '#183329',
-    fontSize: 32,
-    fontWeight: '700',
-  },
-  description: {
-    color: '#42544d',
-    fontSize: 16,
-    lineHeight: 23,
-  },
-  emptyState: {
-    marginTop: 24,
-    padding: 20,
-    borderRadius: 16,
-    backgroundColor: '#ffffff',
-  },
-  emptyTitle: {
-    marginBottom: 4,
-    color: '#183329',
-    fontSize: 18,
-    fontWeight: '600',
-  },
+  selected: { backgroundColor: '#dceee1', borderColor: '#225543' },
+  label: { color: '#183329', fontWeight: '600' },
+  list: { paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
+  row: { padding: 16, gap: 6, borderRadius: 14, backgroundColor: '#fff' },
+  pressed: { backgroundColor: '#e8f1e7' },
+  title: { color: '#183329', fontSize: 19, fontWeight: '700' },
+  secondary: { color: '#42544d', fontSize: 16 },
 });
