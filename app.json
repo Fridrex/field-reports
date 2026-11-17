@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Field Reports",
+    "slug": "powerpoint",
+    "version": "0.1.0",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "c25beea0-cb6e-42fe-8f05-b2bfa3b0f974"
+      }
+    },
+    "owner": "mauler11s-team"
+  }
+}

@@ -1,0 +1,32 @@
+# Dependencies and generated builds
+node_modules/
+.expo/
+.expo-shared/
+.metro-cache/
+dist/
+web-build/
+coverage/
+android/
+ios/
+*.tsbuildinfo
+
+# Local settings and signing material
+.env
+.env.*
+!.env.example
+.npmrc.local
+*.local
+*.pem
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+
+# Editor, OS and tool output
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
