@@ -7,7 +7,7 @@ export function useReportForm(initial: FormFields, save: (fields: FormFields) =>
   const saving = useRef(false);
 
   function change(fields: Partial<FormFields>) {
-    dispatch({ type: 'change', fields });
+    if (!saving.current) dispatch({ type: 'change', fields });
   }
 
   async function submit() {

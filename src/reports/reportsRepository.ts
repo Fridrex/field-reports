@@ -1,6 +1,8 @@
 import type { SQLiteDatabase, SQLiteRunResult } from 'expo-sqlite';
 
-import type { Report, ReportFields, ReportFilter, ReportStatus, ReportSummary } from './report';
+import type { Report, ReportFields, ReportFilter, ReportLocation, ReportStatus, ReportSummary } from './report';
+
+type ReportAttachments = { photoName?: string; location?: ReportLocation };
 
 export function listReports(db: SQLiteDatabase, filter: ReportFilter) {
   const columns = 'id, title, category, status, updatedAt';
@@ -17,17 +19,26 @@ export function getReport(db: SQLiteDatabase, id: number) {
   return db.getFirstAsync<Report>('SELECT * FROM reports WHERE id = ?', id);
 }
 
-export async function createReport(db: SQLiteDatabase, fields: ReportFields, photoName?: string) {
+export async function createReport(
+  db: SQLiteDatabase,
+  fields: ReportFields,
+  { photoName, location }: ReportAttachments = {},
+) {
   const now = Date.now();
   const result = await db.runAsync(
-    `INSERT INTO reports (title, category, note, createdAt, updatedAt, photoName)
-     VALUES (?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO reports
+     (title, category, note, createdAt, updatedAt, photoName, latitude, longitude, accuracy, locatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     fields.title.trim(),
     fields.category,
     fields.note.trim(),
     now,
     now,
     photoName ?? null,
+    location?.latitude ?? null,
+    location?.longitude ?? null,
+    location?.accuracy ?? null,
+    location?.locatedAt ?? null,
   );
   return result.lastInsertRowId;
 }
@@ -36,18 +47,24 @@ export async function updateReport(
   db: SQLiteDatabase,
   id: number,
   fields: ReportFields,
-  photoName?: string,
+  { photoName, location }: ReportAttachments = {},
 ) {
+  const locationSql = location ? ', latitude = ?, longitude = ?, accuracy = ?, locatedAt = ?' : '';
+  const locationParams = location
+    ? [location.latitude, location.longitude, location.accuracy, location.locatedAt]
+    : [];
+
   function update(connection: SQLiteDatabase) {
     return requireReport(connection.runAsync(
       `UPDATE reports
-       SET title = ?, category = ?, note = ?, updatedAt = ?, photoName = COALESCE(?, photoName)
+       SET title = ?, category = ?, note = ?, updatedAt = ?, photoName = COALESCE(?, photoName)${locationSql}
        WHERE id = ?`,
       fields.title.trim(),
       fields.category,
       fields.note.trim(),
       Date.now(),
       photoName ?? null,
+      ...locationParams,
       id,
     ));
   }

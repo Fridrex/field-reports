@@ -9,6 +9,13 @@ export type ReportFields = {
 export type ReportStatus = 'open' | 'resolved';
 export type ReportFilter = 'all' | ReportStatus;
 
+export type ReportLocation = {
+  latitude: number;
+  longitude: number;
+  accuracy: number | null;
+  locatedAt: number;
+};
+
 export type Report = ReportFields & {
   id: number;
   status: ReportStatus;
@@ -22,3 +29,8 @@ export type Report = ReportFields & {
 };
 
 export type ReportSummary = Pick<Report, 'id' | 'title' | 'category' | 'status' | 'updatedAt'>;
+
+export function savedLocation({ latitude, longitude, accuracy, locatedAt }: Report): ReportLocation | undefined {
+  if (latitude === null || longitude === null || locatedAt === null) return undefined;
+  return { latitude, longitude, accuracy, locatedAt };
+}

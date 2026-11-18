@@ -5,6 +5,8 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AttachmentPreview } from './AttachmentPreview';
+import { LocationDetails } from './LocationDetails';
+import { savedLocation } from './report';
 import { ReportButton } from './ReportButton';
 import { photoFiles, storedPhotoUri } from './reportPhotos';
 import { deleteReport, getReport, updateReportStatus } from './reportsRepository';
@@ -19,9 +21,9 @@ export function ReportScreen({ navigation, route }: NativeStackScreenProps<Repor
   const { query, reload } = useFocusedQuery(readReport);
   const writing = useRef(false);
   const [busy, setBusy] = useState(false);
-  const nextStatus = query.status === 'ready' && query.data?.status === 'resolved'
-    ? 'open'
-    : 'resolved';
+  const report = query.status === 'ready' ? query.data : null;
+  const location = report ? savedLocation(report) : undefined;
+  const nextStatus = report?.status === 'resolved' ? 'open' : 'resolved';
 
   async function write(action: () => Promise<void>, after: () => void, error: string) {
     if (writing.current) return;
@@ -62,14 +64,15 @@ export function ReportScreen({ navigation, route }: NativeStackScreenProps<Repor
             <Text accessibilityRole="alert" style={styles.body}>Could not load this report.</Text>
             <ReportButton label="Try again" onPress={reload} />
           </>
-        ) : query.data ? (
+        ) : report ? (
           <>
-            <Text accessibilityRole="header" style={styles.title}>{query.data.title}</Text>
-            <StatusBadge status={query.data.status} />
-            <Text style={styles.body}>{query.data.category}</Text>
-            <Text style={styles.body}>{query.data.note || 'No note added.'}</Text>
-            {query.data.photoName && <AttachmentPreview uri={storedPhotoUri(query.data.photoName)} />}
-            <Text style={styles.body}>Updated {new Date(query.data.updatedAt).toLocaleString()}</Text>
+            <Text accessibilityRole="header" style={styles.title}>{report.title}</Text>
+            <StatusBadge status={report.status} />
+            <Text style={styles.body}>{report.category}</Text>
+            <Text style={styles.body}>{report.note || 'No note added.'}</Text>
+            {report.photoName && <AttachmentPreview uri={storedPhotoUri(report.photoName)} />}
+            {location && <LocationDetails location={location} />}
+            <Text style={styles.body}>Updated {new Date(report.updatedAt).toLocaleString()}</Text>
             <ReportButton
               label="Edit report"
               disabled={busy}

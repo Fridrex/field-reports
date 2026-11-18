@@ -15,6 +15,8 @@ Connect the computer and phone to the same Wi-Fi network. Scan the terminal QR c
 
 Tap **New report**, add a title and choose a category. To attach a photo, tap **Add photo**, allow camera access, then tap **Use photo** after checking the preview. Save the report, fully close Expo Go and reopen it from the Metro QR code. Open the report to check its photo, edit the note or mark it resolved. Use the **Resolved** filter to find it again. You can delete the report from its details screen.
 
+Tap **Use current location** to add coordinates to a report. The form shows the estimated accuracy and capture time. If the request takes too long, cancel it and try again or save without a location. After reopening the app, check that the report still shows the same coordinates and capture time.
+
 Run `npm run typecheck`, `npm run lint`, and `npm test -- --ci` before pushing changes. CI also exports the iOS bundle on Node 24. The Expo lint preset uses plugins that require TypeScript 6 and ESLint 9. Keep React and the native packages aligned with Expo Go.
 
 - `index.ts` registers the root component with Expo.

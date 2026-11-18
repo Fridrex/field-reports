@@ -3,7 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import type { ReportFields } from './report';
+import { savedLocation, type ReportFields } from './report';
 import { ReportButton } from './ReportButton';
 import { ReportForm } from './ReportForm';
 import { photoFiles } from './reportPhotos';
@@ -22,7 +22,7 @@ export function ReportEditorScreen({ navigation, route }: NativeStackScreenProps
     <ReportForm
       initial={emptyReport}
       save={(fields) => writeWithPhoto(photoFiles, fields.photoUri, async (name) => {
-        await createReport(db, fields, name);
+        await createReport(db, fields, { photoName: name, location: fields.location });
         return null;
       })}
       onSaved={navigation.goBack}
@@ -44,7 +44,11 @@ function ExistingReportEditor({ id, onSaved }: { id: number; onSaved: () => void
       <ReportForm
         initial={{ title, category, note }}
         photoName={photoName}
-        save={(fields) => writeWithPhoto(photoFiles, fields.photoUri, (name) => updateReport(db, id, fields, name))}
+        location={savedLocation(query.data)}
+        save={(fields) => writeWithPhoto(photoFiles, fields.photoUri, (name) => updateReport(db, id, fields, {
+          photoName: name,
+          location: fields.location,
+        }))}
         onSaved={onSaved}
       />
     );

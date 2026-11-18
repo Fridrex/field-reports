@@ -1,6 +1,6 @@
-import type { ReportFields } from './report';
+import type { ReportFields, ReportLocation } from './report';
 
-export type FormFields = ReportFields & { photoUri?: string };
+export type FormFields = ReportFields & { photoUri?: string; location?: ReportLocation };
 
 export type FormState = {
   fields: FormFields;
