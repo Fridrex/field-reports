@@ -4,8 +4,8 @@ import type { ReportLocation } from './report';
 
 export function LocationDetails({ location }: { location: ReportLocation }) {
   const { latitude, longitude, accuracy, locatedAt } = location;
-  const lat = latitude.toFixed(5);
-  const lon = longitude.toFixed(5);
+  const lat = latitude.toFixed(3);
+  const lon = longitude.toFixed(3);
   return (
     <View style={styles.details}>
       <Text accessibilityLabel={`Latitude ${lat}, longitude ${lon}`} style={styles.text}>
