@@ -6,6 +6,7 @@ import { ActivityIndicator, StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { migrateDatabase } from './src/reports/database';
+import { NearbyScreen } from './src/reports/NearbyScreen';
 import { ReportEditorScreen } from './src/reports/ReportEditorScreen';
 import { cleanUnusedPhotos } from './src/reports/reportPhotos';
 import { ReportScreen } from './src/reports/ReportScreen';
@@ -42,6 +43,7 @@ export default function App() {
                 component={ReportsScreen}
                 options={{ title: 'Field Reports' }}
               />
+              <Stack.Screen name="Nearby" component={NearbyScreen} />
               <Stack.Screen name="Report" component={ReportScreen} />
               <Stack.Screen
                 name="Editor"

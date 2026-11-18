@@ -29,6 +29,8 @@ export type Report = ReportFields & {
 };
 
 export type ReportSummary = Pick<Report, 'id' | 'title' | 'category' | 'status' | 'updatedAt'>;
+export type Coordinates = Pick<ReportLocation, 'latitude' | 'longitude'>;
+export type LocatedReport = ReportSummary & Coordinates;
 
 export function savedLocation({ latitude, longitude, accuracy, locatedAt }: Report): ReportLocation | undefined {
   if (latitude === null || longitude === null || locatedAt === null) return undefined;

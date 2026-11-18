@@ -1,11 +1,11 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ActivityIndicator, Button, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Button, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { ReportFilter } from './report';
 import { ReportButton } from './ReportButton';
+import { ReportList } from './ReportList';
 import type { ReportRoutes } from './routes';
-import { StatusBadge } from './StatusBadge';
 import { useReports } from './useReports';
 
 const filters: { value: ReportFilter; label: string }[] = [
@@ -31,26 +31,19 @@ export function ReportsScreen({ navigation }: NativeStackScreenProps<ReportRoute
             <Text style={styles.label}>{label}</Text>
           </Pressable>
         ))}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('Nearby')}
+          style={({ pressed }) => [styles.filter, pressed && styles.selected]}
+        >
+          <Text style={styles.label}>Nearby</Text>
+        </Pressable>
       </View>
       {query.status === 'ready' ? (
-        <FlatList
-          contentContainerStyle={styles.list}
-          data={query.data}
-          keyExtractor={(report) => String(report.id)}
-          ListEmptyComponent={<Text style={styles.secondary}>No reports in this view.</Text>}
-          renderItem={({ item }) => (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => navigation.navigate('Report', { id: item.id })}
-              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-            >
-              <Text style={styles.title}>{item.title}</Text>
-              <Text style={styles.secondary}>
-                {item.category} · Updated {new Date(item.updatedAt).toLocaleDateString()}
-              </Text>
-              <StatusBadge status={item.status} />
-            </Pressable>
-          )}
+        <ReportList
+          reports={query.data}
+          emptyMessage="No reports in this view."
+          onOpen={(id) => navigation.navigate('Report', { id })}
         />
       ) : query.status === 'error' ? (
         <View style={styles.list}>
@@ -84,8 +77,5 @@ const styles = StyleSheet.create({
   label: { color: '#183329', fontWeight: '600' },
   list: { paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
   footer: { marginTop: 'auto', paddingHorizontal: 16, paddingBottom: 12 },
-  row: { padding: 16, gap: 6, borderRadius: 14, backgroundColor: '#fff' },
-  pressed: { backgroundColor: '#e8f1e7' },
-  title: { color: '#183329', fontSize: 19, fontWeight: '700' },
   secondary: { color: '#42544d', fontSize: 16 },
 });

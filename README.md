@@ -17,6 +17,8 @@ Tap **New report**, add a title and choose a category. To attach a photo, tap **
 
 Tap **Use current location** to add coordinates to a report. The form shows the estimated accuracy and capture time. If the request takes too long, cancel it and try again or save without a location. After reopening the app, check that the report still shows the same coordinates and capture time.
 
+Open **Nearby** and tap **Use current location** to see open reports with saved coordinates, nearest first by straight-line distance. If accuracy is unknown or worse than 100 m, you can try again or return to the date-sorted list. The 100 m limit is provisional pending outdoor checks.
+
 Run `npm run typecheck`, `npm run lint`, and `npm test -- --ci` before pushing changes. CI also exports the iOS bundle on Node 24. The Expo lint preset uses plugins that require TypeScript 6 and ESLint 9. Keep React and the native packages aligned with Expo Go.
 
 - `index.ts` registers the root component with Expo.

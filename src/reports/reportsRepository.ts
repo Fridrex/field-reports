@@ -1,18 +1,28 @@
 import type { SQLiteDatabase, SQLiteRunResult } from 'expo-sqlite';
 
-import type { Report, ReportFields, ReportFilter, ReportLocation, ReportStatus, ReportSummary } from './report';
+import type {
+  LocatedReport, Report, ReportFields, ReportFilter, ReportLocation, ReportStatus, ReportSummary,
+} from './report';
 
 type ReportAttachments = { photoName?: string; location?: ReportLocation };
+const summaryColumns = 'id, title, category, status, updatedAt';
+const newestFirst = 'ORDER BY updatedAt DESC, id DESC';
 
 export function listReports(db: SQLiteDatabase, filter: ReportFilter) {
-  const columns = 'id, title, category, status, updatedAt';
-  const order = 'ORDER BY updatedAt DESC, id DESC';
   return filter === 'all'
-    ? db.getAllAsync<ReportSummary>(`SELECT ${columns} FROM reports ${order}`)
+    ? db.getAllAsync<ReportSummary>(`SELECT ${summaryColumns} FROM reports ${newestFirst}`)
     : db.getAllAsync<ReportSummary>(
-        `SELECT ${columns} FROM reports WHERE status = ? ${order}`,
+        `SELECT ${summaryColumns} FROM reports WHERE status = ? ${newestFirst}`,
         filter,
       );
+}
+
+export function listOpenReportsWithLocation(db: SQLiteDatabase) {
+  return db.getAllAsync<LocatedReport>(
+    `SELECT ${summaryColumns}, latitude, longitude FROM reports
+     WHERE status = ? AND latitude IS NOT NULL AND longitude IS NOT NULL`,
+    'open',
+  );
 }
 
 export function getReport(db: SQLiteDatabase, id: number) {

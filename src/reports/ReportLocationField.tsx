@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
 import { Alert, Keyboard, Linking, StyleSheet, Text, View } from 'react-native';
 
 import { LocationDetails } from './LocationDetails';
 import type { ReportLocation } from './report';
 import { ReportButton } from './ReportButton';
-import { requestLocation } from './requestLocation';
+import { useLocationRequest } from './useLocationRequest';
 
 type Props = {
   location?: ReportLocation;
@@ -19,38 +18,12 @@ const messages = {
 };
 
 export function ReportLocationField({ location, disabled, onLocation }: Props) {
-  const pending = useRef<AbortController | null>(null);
-  const [status, setStatus] = useState<'idle' | 'locating' | keyof typeof messages>('idle');
+  const { position, locate, cancel } = useLocationRequest();
+  const { status } = position;
 
-  useEffect(() => () => pending.current?.abort(), []);
-
-  async function locate() {
-    if (disabled || pending.current) return;
-    const controller = new AbortController();
-    pending.current = controller;
-    setStatus('locating');
+  function captureLocation() {
     Keyboard.dismiss();
-
-    try {
-      const result = await requestLocation(controller.signal);
-      if (controller.signal.aborted || !result) return;
-      if (result.status === 'ready') {
-        onLocation(result.location);
-        setStatus('idle');
-      } else {
-        setStatus(result.status);
-      }
-    } catch {
-      if (!controller.signal.aborted) setStatus('error');
-    } finally {
-      if (pending.current === controller) pending.current = null;
-    }
-  }
-
-  function cancel() {
-    pending.current?.abort();
-    pending.current = null;
-    setStatus('idle');
+    void locate(onLocation);
   }
 
   return (
@@ -64,7 +37,7 @@ export function ReportLocationField({ location, disabled, onLocation }: Props) {
         </>
       ) : (
         <>
-          {status !== 'idle' && (
+          {status !== 'idle' && status !== 'ready' && (
             <Text accessibilityRole="alert" style={styles.message}>{messages[status]}</Text>
           )}
           {status === 'blocked' && (
@@ -79,7 +52,7 @@ export function ReportLocationField({ location, disabled, onLocation }: Props) {
             label={location ? 'Update location' : 'Use current location'}
             tone="secondary"
             disabled={disabled}
-            onPress={locate}
+            onPress={captureLocation}
           />
         </>
       )}
