@@ -16,6 +16,8 @@ export type ReportLocation = {
   locatedAt: number;
 };
 
+export type ReportAttachments = { photoName?: string; location?: ReportLocation };
+
 export type Report = ReportFields & {
   id: number;
   status: ReportStatus;
@@ -31,8 +33,17 @@ export type Report = ReportFields & {
 export type ReportSummary = Pick<Report, 'id' | 'title' | 'category' | 'status' | 'updatedAt'>;
 export type Coordinates = Pick<ReportLocation, 'latitude' | 'longitude'>;
 export type LocatedReport = ReportSummary & Coordinates;
+type LocationColumns = Pick<Report, 'latitude' | 'longitude' | 'accuracy' | 'locatedAt'>;
+export type ReportDraft = ReportFields & LocationColumns & Pick<Report, 'id' | 'photoName'>;
+export type DraftSummary = Pick<ReportDraft, 'id' | 'title'>;
 
-export function savedLocation({ latitude, longitude, accuracy, locatedAt }: Report): ReportLocation | undefined {
+export class DraftChangedError extends Error {
+  constructor(message = 'This draft has changed. Return to the report list.') {
+    super(message);
+  }
+}
+
+export function savedLocation({ latitude, longitude, accuracy, locatedAt }: LocationColumns): ReportLocation | undefined {
   if (latitude === null || longitude === null || locatedAt === null) return undefined;
   return { latitude, longitude, accuracy, locatedAt };
 }

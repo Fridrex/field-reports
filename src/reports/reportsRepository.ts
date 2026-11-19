@@ -1,10 +1,9 @@
 import type { SQLiteDatabase, SQLiteRunResult } from 'expo-sqlite';
 
 import type {
-  LocatedReport, Report, ReportFields, ReportFilter, ReportLocation, ReportStatus, ReportSummary,
+  LocatedReport, Report, ReportAttachments, ReportFields, ReportFilter, ReportStatus, ReportSummary,
 } from './report';
 
-type ReportAttachments = { photoName?: string; location?: ReportLocation };
 const summaryColumns = 'id, title, category, status, updatedAt';
 const newestFirst = 'ORDER BY updatedAt DESC, id DESC';
 
@@ -27,6 +26,14 @@ export function listOpenReportsWithLocation(db: SQLiteDatabase) {
 
 export function getReport(db: SQLiteDatabase, id: number) {
   return db.getFirstAsync<Report>('SELECT * FROM reports WHERE id = ?', id);
+}
+
+export function listReferencedPhotos(db: SQLiteDatabase) {
+  return db.getAllAsync<{ photoName: string }>(
+    `SELECT photoName FROM reports WHERE photoName IS NOT NULL
+     UNION
+     SELECT photoName FROM report_drafts WHERE photoName IS NOT NULL`,
+  );
 }
 
 export async function createReport(

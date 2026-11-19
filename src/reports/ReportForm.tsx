@@ -5,22 +5,22 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { categories, type ReportFields, type ReportLocation } from './report';
 import { ReportButton } from './ReportButton';
-import type { FormFields } from './reportFormState';
 import { ReportLocationField } from './ReportLocationField';
 import { ReportPhotoField } from './ReportPhotoField';
 import { storedPhotoUri } from './reportPhotos';
-import { useReportForm } from './useReportForm';
+import { useReportForm, type SaveFields } from './useReportForm';
 
 type Props = {
   initial: ReportFields;
   photoName?: string | null;
   location?: ReportLocation;
-  save: (fields: FormFields) => Promise<unknown>;
+  save: SaveFields;
+  saveDraft?: SaveFields;
   onSaved: () => void;
 };
 
-export function ReportForm({ initial, photoName, location, save, onSaved }: Props) {
-  const { fields, status, error, change, submit } = useReportForm(initial, save);
+export function ReportForm({ initial, photoName, location, save, saveDraft, onSaved }: Props) {
+  const { fields, status, error, change, submit } = useReportForm(initial, save, saveDraft);
   const saving = status === 'saving';
   const locked = saving || status === 'success';
   usePreventRemove(saving, () => {});
@@ -35,7 +35,7 @@ export function ReportForm({ initial, photoName, location, save, onSaved }: Prop
         contentContainerStyle={styles.content}>
         <Text style={styles.label}>Title</Text>
         <TextInput
-          accessibilityLabel="Title, required"
+          accessibilityLabel={saveDraft ? 'Title, required to save as a report' : 'Title, required'}
           editable={!locked}
           value={fields.title}
           onChangeText={(title) => change({ title })}
@@ -77,7 +77,16 @@ export function ReportForm({ initial, photoName, location, save, onSaved }: Prop
           onLocation={(location) => change({ location })}
         />
         {status === 'error' && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-        <ReportButton label={saving ? 'Saving…' : 'Save report'} disabled={locked} onPress={submit} />
+        {saving && <Text accessibilityLiveRegion="polite" style={styles.label}>Saving…</Text>}
+        <ReportButton label="Save report" disabled={locked} onPress={() => void submit('report')} />
+        {saveDraft && (
+          <ReportButton
+            label="Save draft"
+            tone="secondary"
+            disabled={locked}
+            onPress={() => void submit('draft')}
+          />
+        )}
       </ScrollView>
     </SafeAreaView>
   );

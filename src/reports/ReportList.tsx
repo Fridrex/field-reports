@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { FlatList, Pressable, StyleSheet, Text } from 'react-native';
 
 import type { ReportSummary } from './report';
@@ -6,6 +7,7 @@ import { StatusBadge } from './StatusBadge';
 type Props = {
   reports: (ReportSummary & { distanceMeters?: number })[];
   emptyMessage: string;
+  header?: ReactElement;
   onOpen: (id: number) => void;
 };
 
@@ -15,12 +17,13 @@ function distanceLabel(meters: number) {
   return `About ${(meters / 1000).toFixed(1)} km away`;
 }
 
-export function ReportList({ reports, emptyMessage, onOpen }: Props) {
+export function ReportList({ reports, emptyMessage, header, onOpen }: Props) {
   return (
     <FlatList
       contentContainerStyle={styles.list}
       data={reports}
       keyExtractor={(report) => String(report.id)}
+      ListHeaderComponent={header}
       ListEmptyComponent={<Text style={styles.secondary}>{emptyMessage}</Text>}
       renderItem={({ item }) => (
         <Pressable

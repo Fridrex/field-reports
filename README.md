@@ -19,6 +19,8 @@ Tap **Use current location** to add coordinates to a report. The form shows the 
 
 Open **Nearby** and tap **Use current location** to see open reports with saved coordinates, nearest first by straight-line distance. If accuracy is unknown or worse than 100 m, you can try again or return to the date-sorted list. The 100 m limit is provisional pending outdoor checks.
 
+Tap **Save draft** in a new report to keep unfinished text, photos and coordinates. After closing and reopening Expo Go, choose **Resume draft** on the report list. Tap **Save report** to move it into the list as an open report, or **Delete draft** on the list to discard it. Field Reports keeps one draft at a time.
+
 Run `npm run typecheck`, `npm run lint`, and `npm test -- --ci` before pushing changes. CI also exports the iOS bundle on Node 24. The Expo lint preset uses plugins that require TypeScript 6 and ESLint 9. Keep React and the native packages aligned with Expo Go.
 
 - `index.ts` registers the root component with Expo.

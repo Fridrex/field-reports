@@ -48,7 +48,9 @@ export default function App() {
               <Stack.Screen
                 name="Editor"
                 component={ReportEditorScreen}
-                options={({ route }) => ({ title: route.params.id === undefined ? 'New report' : 'Edit report' })}
+                options={({ route: { params } }) => ({
+                  title: params.draftId !== undefined ? 'Resume draft' : params.id !== undefined ? 'Edit report' : 'New report',
+                })}
               />
             </Stack.Navigator>
           </NavigationContainer>

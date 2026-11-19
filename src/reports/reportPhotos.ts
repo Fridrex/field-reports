@@ -2,6 +2,8 @@ import { randomUUID } from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { listReferencedPhotos } from './reportsRepository';
+
 function photosDirectory() {
   return new Directory(Paths.document, 'report-photos');
 }
@@ -38,10 +40,8 @@ export async function cleanUnusedPhotos(db: SQLiteDatabase) {
   try {
     const directory = photosDirectory();
     if (!directory.exists) return;
-    const reports = await db.getAllAsync<{ photoName: string }>(
-      'SELECT photoName FROM reports WHERE photoName IS NOT NULL',
-    );
-    const used = new Set(reports.map(({ photoName }) => photoName));
+    const attachments = await listReferencedPhotos(db);
+    const used = new Set(attachments.map(({ photoName }) => photoName));
     for (const file of directory.list()) {
       if (file instanceof File && !used.has(file.name)) removePhoto(file.name);
     }

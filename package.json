@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@jest/globals": "^30.5.2",
+    "@types/node": "^24.19.2",
     "@types/react": "~19.3.0",
     "@typescript-eslint/parser": "^8.73.0",
     "eslint": "~9.39.5",

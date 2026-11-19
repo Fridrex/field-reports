@@ -2,6 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ActivityIndicator, Button, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DraftCard } from './DraftCard';
 import type { ReportFilter } from './report';
 import { ReportButton } from './ReportButton';
 import { ReportList } from './ReportList';
@@ -15,7 +16,8 @@ const filters: { value: ReportFilter; label: string }[] = [
 ];
 
 export function ReportsScreen({ navigation }: NativeStackScreenProps<ReportRoutes, 'Reports'>) {
-  const { filter, setFilter, query, reload } = useReports();
+  const { filter, setFilter, query, reload, draftQuery, reloadDraft } = useReports();
+  const draft = draftQuery.status === 'ready' ? draftQuery.data : null;
 
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.screen}>
@@ -43,6 +45,18 @@ export function ReportsScreen({ navigation }: NativeStackScreenProps<ReportRoute
         <ReportList
           reports={query.data}
           emptyMessage="No reports in this view."
+          header={draftQuery.status === 'error' ? (
+            <View style={styles.draftError}>
+              <Text accessibilityRole="alert" style={styles.secondary}>Could not load the draft.</Text>
+              <ReportButton label="Try loading the draft again" tone="secondary" onPress={reloadDraft} />
+            </View>
+          ) : draft ? (
+            <DraftCard
+              draft={draft}
+              onOpen={() => navigation.navigate('Editor', { draftId: draft.id })}
+              onDeleted={reloadDraft}
+            />
+          ) : undefined}
           onOpen={(id) => navigation.navigate('Report', { id })}
         />
       ) : query.status === 'error' ? (
@@ -76,6 +90,7 @@ const styles = StyleSheet.create({
   selected: { backgroundColor: '#dceee1', borderColor: '#225543' },
   label: { color: '#183329', fontWeight: '600' },
   list: { paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
+  draftError: { gap: 8 },
   footer: { marginTop: 'auto', paddingHorizontal: 16, paddingBottom: 12 },
   secondary: { color: '#42544d', fontSize: 16 },
 });
